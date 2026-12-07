@@ -905,7 +905,7 @@ static void test_i18n() {
     std::printf("i18n\n");
     const auto langs = i18n::languages();
     CHECK(!langs.empty() && langs[0] == "en");
-    for (const char* want : {"en", "de", "es", "ja", "zh"})
+    for (const char* want : {"en", "de", "es", "fr", "ja", "ko", "pt", "ru", "zh"})
         CHECKM(std::find(langs.begin(), langs.end(), want) != langs.end(), "missing language %s", want);
     for (const auto& l : langs) {
         CHECK(i18n::set_language(l) == l);

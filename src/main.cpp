@@ -164,7 +164,7 @@ void print_usage() {
                  "    [--center-deg=0] [--backend=auto|openvr|openxr|sim] [--runtime=keep|<path.json>]\n"
                  "  simulator: [--sim-hmd=beyond2|index|quest3|pimax|vive|canted|narrow|generic]\n"
                  "    [--sim-fast] [--sim-seconds=N] [--sim-dump=<dir>] [--sim-dump-every=N] [--sim-debug]\n"
-                 "  misc: [--lang=en|de|es|ja|zh] [--list-langs] [--signal-port=2112] [--cmd-port=2113]\n"
+                 "  misc: [--lang=en|de|es|fr|ja|ko|pt|ru|zh] [--list-langs] [--signal-port=2112] [--cmd-port=2113]\n"
                  "    [--no-parent-watch] [--version]\n";
 }
 
