@@ -920,7 +920,7 @@ static void test_i18n() {
     }
     CHECK(i18n::set_language("zh-CN") == "zh");
     CHECK(i18n::set_language("DE_de") == "de");
-    CHECK(i18n::set_language("fr") == "en");
+    CHECK(i18n::set_language("xx") == "en");
     CHECK(i18n::set_language("") == "en");
     CHECK(std::string(i18n::tr(i18n::Str::FollowTitle)) == "Follow the dot");
 }
