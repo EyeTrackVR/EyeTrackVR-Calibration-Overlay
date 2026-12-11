@@ -17,6 +17,9 @@ enum class Tone : uint8_t { Normal, Success };
 
 struct Scene {
     uint8_t backdrop_gray = cfg::BACKDROP_GREY;
+    // False: no backdrop at all, so the running game stays visible behind the
+    // panel (toast mode).
+    bool backdrop_visible = true;
 
     // Fixation dot. dot_size is its diameter.
     bool dot_visible = false;
@@ -49,6 +52,10 @@ struct Scene {
     bool text_visible = false;
     std::string text;
     Tone tone = Tone::Normal;
+    // Card size relative to the normal instruction card, and whether it takes
+    // the slot below the centre first (a notice that stays out of the way).
+    float panel_scale = 1.0f;
+    bool panel_low = false;
     // Progress: pips when progress_total > 0 (done = filled, the next one
     // highlighted), otherwise a bar when progress_frac >= 0.
     int progress_total = 0;

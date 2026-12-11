@@ -19,9 +19,12 @@ public:
     virtual void on_start(UdpNet&) {}
     // True if this mode receives commands (binds the command port).
     virtual bool needs_recv() const { return false; }
+    // False for a mode that never covers the running game (toast): the
+    // backdrop then stays off during warm-up too.
+    virtual bool wants_backdrop() const { return true; }
 };
 
-// name: "center" | "9point" | "ellipse" | "datacollect" | "finetune" | "interactive" | "preview".
+// name: "center" | "9point" | "ellipse" | "datacollect" | "finetune" | "interactive" | "preview" | "toast".
 // Returns nullptr for an unknown name.
 std::unique_ptr<IMode> make_mode(const std::string& name);
 bool is_mode_name(const std::string& name);

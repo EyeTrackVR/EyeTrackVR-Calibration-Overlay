@@ -64,7 +64,7 @@ Frame Presenter::update(const Scene& s, double dt_in, const ViewGeometry& g) {
     const float dt = (float)std::clamp(dt_in, 0.0, 0.25);
     Frame f;
 
-    backdrop_ = ramp(backdrop_, !outro_, dt, kBackdropIn, kBackdropOut);
+    backdrop_ = ramp(backdrop_, !outro_ && s.backdrop_visible, dt, kBackdropIn, kBackdropOut);
     f.backdrop_gray = s.backdrop_gray;
     f.backdrop_alpha = ease_in_out(backdrop_);
 
@@ -90,8 +90,8 @@ Frame Presenter::update(const Scene& s, double dt_in, const ViewGeometry& g) {
     }
     if (panel_alpha_out_ > 0.002f && have_img_) {
         const float k = cfg::TEXT_DIST / cfg::OVERLAY_DIST;
-        const float w = img_.w / TextRenderer::kPixelsPerMetre * k * panel_scale_out_;
-        const float h = img_.h / TextRenderer::kPixelsPerMetre * k * panel_scale_out_;
+        const float w = img_.w / TextRenderer::kPixelsPerMetre * k * panel_scale_out_ * scene_scale_;
+        const float h = img_.h / TextRenderer::kPixelsPerMetre * k * panel_scale_out_ * scene_scale_;
         f.panel = {true, g.gaze.center_x * k, slot_y_[slot_] * k, -cfg::TEXT_DIST, w, h, panel_alpha_out_};
         f.panel_image = &img_;
     }
@@ -257,8 +257,8 @@ void Presenter::raster(const PanelContent& c, const ViewGeometry& g) {
     const float width_m = std::min(kMaxPanelW, 0.70f * (g.gaze.vis_right - g.gaze.vis_left));
     const int max_px = (int)(width_m * TextRenderer::kPixelsPerMetre);
     text_->render_panel(c, max_px, img_);
-    body_w_m_ = (img_.w - 2 * TextRenderer::kShadowPad) / TextRenderer::kPixelsPerMetre;
-    body_h_m_ = (img_.h - 2 * TextRenderer::kShadowPad) / TextRenderer::kPixelsPerMetre;
+    body_w_m_ = (img_.w - 2 * TextRenderer::kShadowPad) / TextRenderer::kPixelsPerMetre * scene_scale_;
+    body_h_m_ = (img_.h - 2 * TextRenderer::kShadowPad) / TextRenderer::kPixelsPerMetre * scene_scale_;
     shown_ = c;
     have_img_ = img_.w > 0;
 }
@@ -279,6 +279,10 @@ void Presenter::update_panel(const Scene& s, float dt, const ViewGeometry& g) {
         }
     }
     const bool target_present = !hits_.empty();
+
+    // A mode keeps one card size for its whole run, so this never changes
+    // under a card that is already up.
+    scene_scale_ = std::clamp(s.panel_scale, 0.3f, 1.0f);
 
     PanelContent want;
     bool want_vis = s.text_visible && !outro_ && text_ && text_->ready();
@@ -315,8 +319,9 @@ void Presenter::update_panel(const Scene& s, float dt, const ViewGeometry& g) {
             // Below the target field is the comfortable reading position; the
             // upper slot is only a fallback while something occupies it.
             const int order_free[3] = {CENTER, LOWER, UPPER};
+            const int order_low[3] = {LOWER, CENTER, UPPER};
             const int order_target[2] = {LOWER, UPPER};
-            const int* order = target_present ? order_target : order_free;
+            const int* order = target_present ? order_target : (s.panel_low ? order_low : order_free);
             const int n = target_present ? 2 : 3;
             for (int i = 0; i < n; ++i) {
                 Rect r;

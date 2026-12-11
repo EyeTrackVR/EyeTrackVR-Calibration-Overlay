@@ -102,5 +102,6 @@ private:
     bool slot_ok_[SLOT_COUNT] = {true, true, true};
     float panel_alpha_out_ = 0.0f;
     float panel_scale_out_ = 1.0f;
+    float scene_scale_ = 1.0f;  // Scene::panel_scale, clamped
     std::vector<Circle> hits_;  // what the panel must avoid this frame
 };

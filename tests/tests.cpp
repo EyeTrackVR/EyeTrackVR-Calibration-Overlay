@@ -98,9 +98,9 @@ struct FakeNet : UdpNet {
         }
         inbox.push_back(v);
     }
-    void text(const std::string& s) {
+    void text(const std::string& s, uint32_t code = 50u) {
         std::vector<unsigned char> v;
-        be(v, 50u);
+        be(v, code);
         v.insert(v.end(), s.begin(), s.end());
         inbox.push_back(v);
     }
@@ -844,6 +844,100 @@ static void test_preview(const GazeRange& g) {
     CHECK(!f.gaze.visible && pr.outro_done());
 }
 
+// ── Toast mode ───────────────────────────────────────────────────────────────
+
+static void test_toast(const GazeRange& g) {
+    std::printf("toast\n");
+    const double dt = 1.0 / 90;
+    {
+        // Ready signal, a small success card, never a backdrop, closes by itself.
+        FakeNet net;
+        auto mode = make_mode("toast");
+        CHECK(mode && mode->needs_recv() && !mode->wants_backdrop());
+        mode->on_start(net);
+        CHECK(net.values() == std::vector<int32_t>{255});
+        Scene s = mode->update(dt, net, g);
+        CHECK(!s.text_visible && !s.backdrop_visible && !s.dot_visible);
+        net.text("Refinement Applied!");
+        s = mode->update(dt, net, g);
+        CHECK(s.text_visible && s.text == "Refinement Applied!" && s.tone == Tone::Success);
+        CHECK(!s.backdrop_visible && s.panel_scale < 1.0f && s.panel_low);
+        double t = 0.0;
+        while (!mode->finished() && t < 10.0) {
+            mode->update(dt, net, g);
+            t += dt;
+        }
+        CHECK(mode->finished() && t > 2.0 && t < 3.5);
+    }
+    {
+        // 51 is the same card without the success tone.
+        FakeNet net;
+        auto mode = make_mode("toast");
+        net.text("Not applied", 51u);
+        const Scene s = mode->update(dt, net, g);
+        CHECK(s.text_visible && s.text == "Not applied" && s.tone == Tone::Normal && !s.backdrop_visible);
+    }
+    {
+        // Never used: closes after the idle limit. Quit works at once.
+        FakeNet net;
+        auto idle = make_mode("toast");
+        double t = 0.0;
+        while (!idle->finished() && t < 20.0) {
+            idle->update(dt, net, g);
+            t += dt;
+        }
+        CHECK(idle->finished() && t > 5.0 && t < 7.0);
+        auto quit = make_mode("toast");
+        net.cmd(200);
+        quit->update(dt, net, g);
+        CHECK(quit->finished());
+    }
+    {
+        // Through the session and presenter: the backdrop stays off from the
+        // first frame (warm-up included), the card comes up smaller than the
+        // normal one and below the centre, and everything fades out.
+        TextRenderer tr;
+        tr.load(ETVR_FONT);
+        const ViewGeometry vg = geometry("quest3", FovConfig{});
+        FakeNet net;
+        auto mode = make_mode("toast");
+        Presenter pr(&tr);
+        Session session(*mode, net, pr);
+        float max_backdrop = 0.0f, max_panel = 0.0f;
+        Presenter::Rect body{};
+        bool have_body = false;
+        bool sent = false;
+        for (int i = 0; i < 90 * 12 && !session.done(); ++i) {
+            if (session.running() && !sent) {
+                net.text("Refinement Applied!");
+                sent = true;
+            }
+            const Frame f = session.step(dt, vg);
+            max_backdrop = std::max(max_backdrop, f.backdrop_alpha);
+            max_panel = std::max(max_panel, f.panel.visible ? f.panel.alpha : 0.0f);
+            Presenter::Rect r;
+            if (pr.panel_alpha() > 0.99f && pr.panel_body(r)) {
+                body = r;
+                have_body = true;
+            }
+        }
+        CHECK(sent && session.done());
+        CHECK(max_backdrop == 0.0f);
+        CHECK(max_panel > 0.99f);
+        CHECK(have_body && body.y1 < 0.0f);  // below the centre
+
+        Presenter full(&tr);
+        Scene sc;
+        sc.text_visible = true;
+        sc.text = "Refinement Applied!";
+        sc.tone = Tone::Success;
+        Presenter::Rect big{};
+        for (int i = 0; i < 90; ++i) full.update(sc, dt, vg);
+        CHECK(full.panel_body(big));
+        CHECK(have_body && (body.x1 - body.x0) < 0.7f * (big.x1 - big.x0));
+    }
+}
+
 // ── Session lifecycle ─────────────────────────────────────────────────────────
 
 static void test_session() {
@@ -956,6 +1050,7 @@ int main(int argc, char** argv) {
     if (want("modes")) test_modes(g);
     if (want("interactive")) test_interactive(g);
     if (want("preview")) test_preview(g);
+    if (want("toast")) test_toast(g);
     if (want("layout")) test_layout(shard, shards);
     if (want("session")) test_session();
     if (!ran) {

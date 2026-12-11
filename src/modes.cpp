@@ -36,6 +36,10 @@
 // Commands (app → overlay), preview mode
 //   140 <f32 tan_x> <f32 tan_y> <f32 openness>  live gaze sample (see PreviewMode)
 //   50 / 98 text as above                       200  quit
+//
+// Commands (app → overlay), toast mode (no backdrop; see ToastMode)
+//   50 <utf8>   show the notice for a few seconds, then quit      200  quit
+//   51 <utf8>   the same without the success tone
 
 namespace {
 
@@ -141,7 +145,7 @@ bool poll_cmd(UdpNet& net, Cmd& out) {
                 std::memcpy(&out.w, &wi, 4);
                 out.has_w = std::isfinite(out.w);
             }
-        } else if (out.code == 50 && len > 4) {
+        } else if ((out.code == 50 || out.code == 51) && len > 4) {
             out.str.assign((const char*)buf + 4, (size_t)len - 4);
         }
         return true;
@@ -952,11 +956,61 @@ private:
     std::string text_;
 };
 
+// ── toast (a short notice over the running game) ──────────────────────────────
+//
+// A small success card with no backdrop, so the game stays visible: the app
+// shows it when work it finished in the background has been applied. 50 sets
+// the text as a success notice and 51 as a plain one (something was not
+// applied); it then stays kShowS. 200 quits at once. Without any text it closes
+// after kIdleS, so a launch that is never used cannot linger.
+class ToastMode : public IMode {
+public:
+    static constexpr double kShowS = 2.6;
+    static constexpr double kIdleS = 6.0;
+    static constexpr float kScale = 0.65f;
+
+    bool needs_recv() const override { return true; }
+    bool wants_backdrop() const override { return false; }
+    void on_start(UdpNet& net) override { net.send_int32(255); }  // overlay ready
+
+    Scene update(double dt, UdpNet& net, const GazeRange&) override {
+        Cmd c;
+        for (int i = 0; i < 64 && poll_cmd(net, c); ++i) {
+            if (c.code == 50 || c.code == 51) {
+                text_ = c.str.substr(0, 400);
+                shown_ = !text_.empty();
+                tone_ = c.code == 50 ? Tone::Success : Tone::Normal;
+                t_ = 0.0;
+            } else if (c.code == 200) {
+                finished_ = true;
+            }
+        }
+        t_ += dt;
+        if (t_ >= (shown_ ? kShowS : kIdleS)) finished_ = true;
+
+        Scene s;
+        s.backdrop_visible = false;
+        s.text_visible = shown_;
+        s.text = text_;
+        s.tone = tone_;
+        s.panel_scale = kScale;
+        s.panel_low = true;
+        return s;
+    }
+    bool finished() const override { return finished_; }
+
+private:
+    double t_ = 0.0;
+    bool shown_ = false, finished_ = false;
+    Tone tone_ = Tone::Success;
+    std::string text_;
+};
+
 }  // namespace
 
 bool is_mode_name(const std::string& n) {
     return n == "center" || n == "9point" || n == "ellipse" || n == "datacollect" || n == "finetune" ||
-           n == "interactive" || n == "preview";
+           n == "interactive" || n == "preview" || n == "toast";
 }
 
 std::unique_ptr<IMode> make_mode(const std::string& name) {
@@ -967,5 +1021,6 @@ std::unique_ptr<IMode> make_mode(const std::string& name) {
     if (name == "finetune") return std::make_unique<FineTuneMode>();
     if (name == "interactive") return std::make_unique<InteractiveMode>();
     if (name == "preview") return std::make_unique<PreviewMode>();
+    if (name == "toast") return std::make_unique<ToastMode>();
     return nullptr;
 }

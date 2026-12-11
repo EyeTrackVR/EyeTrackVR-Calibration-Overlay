@@ -2,7 +2,9 @@
 
 #include <iostream>
 
-Session::Session(IMode& mode, UdpNet& net, Presenter& presenter) : mode_(mode), net_(net), presenter_(presenter) {}
+Session::Session(IMode& mode, UdpNet& net, Presenter& presenter) : mode_(mode), net_(net), presenter_(presenter) {
+    last_.backdrop_visible = mode.wants_backdrop();
+}
 
 void Session::request_quit() { quit_ = true; }
 
