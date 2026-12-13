@@ -63,7 +63,8 @@ trimming to `eyetrackvr_overlay.log`.
   of the field, and leaves a short fading **trail** while it moves (gone before
   any capture of a stationary target).
 - Instruction text in the EyeTrackVR app's language (English, German, Spanish,
-  Japanese, Chinese); the app passes `--lang=<code>` when it launches the overlay.
+  French, Italian, Japanese, Korean, Portuguese, Russian, Chinese); the app
+  passes `--lang=<code>` when it launches the overlay.
 - A compact instruction card (bold title, lighter subtitle, progress pips/bar,
   success state) that is laid out per headset: centred when no target is shown,
   otherwise below (or above) the target field — always fully visible to both eyes,
@@ -98,7 +99,7 @@ EyeTrackVR-Overlay [9point|center|ellipse|datacollect|finetune|interactive|previ
 - Simulator: `--sim-hmd=beyond2|index|quest3|pimax|vive|canted|narrow|generic`,
   `--sim-fast`, `--sim-seconds=N`, `--sim-dump=<dir>`, `--sim-dump-every=N`,
   `--sim-eye-px=N`, `--sim-debug` (draws the target ellipse and lens outline).
-- Misc: `--lang=en|de|es|ja|zh` (unknown codes fall back to English), `--list-langs`,
+- Misc: `--lang=en|de|es|fr|it|ja|ko|pt|ru|zh` (unknown codes fall back to English), `--list-langs`,
   `--signal-port=`, `--cmd-port=` (tests only), `--no-parent-watch`, `--version`.
 
 ## UDP protocol

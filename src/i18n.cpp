@@ -15,7 +15,7 @@ struct Catalog {
 };
 
 // Keep these in step with the app's lang/*.toml set (EyeTrackApp/lang). Tone
-// follows the app's catalogs: informal "du" (de) and "tú" (es), formal
+// follows the app's catalogs: informal "du" (de), "tú" (es) and "tu" (it), formal
 // "vous" (fr), "você" (pt) and "вы" (ru), polite 해요체 (ko).
 const Catalog kCatalogs[] = {
     {"en",
@@ -89,6 +89,30 @@ const Catalog kCatalogs[] = {
          "Mira cada punto cuando aparezca",
          "Mira al centro",
          "Mueve el visor en todas direcciones",
+     }},
+    {"it",
+     {
+         "Segui il punto",
+         "Tieni ferma la testa",
+         "Quasi fatto",
+         "Continua a seguire il punto",
+         "Mantieni lo sguardo",
+         "Guarda il centro del punto",
+         "Calibrazione completata",
+         "Strizza gli occhi",
+         "Continua a strizzare e segui il punto",
+         "Raccolta completata",
+         "Guarda il centro di ogni punto",
+         "Regolazione fine completata",
+         "Segui il punto",
+         "Spalanca gli occhi",
+         "Alza del tutto le sopracciglia",
+         "Alza le sopracciglia a metà",
+         "Abbassa del tutto le sopracciglia",
+         "Abbassa le sopracciglia a metà",
+         "Guarda ogni punto quando appare",
+         "Guarda il centro",
+         "Sposta il visore in varie posizioni",
      }},
     {"ja",
      {
