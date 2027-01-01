@@ -60,7 +60,7 @@ jobs:
           path: vcpkg-cache
           key: vcpkg-${{ hashFiles('vcpkg.json') }}
       - if: runner.os == 'Windows'
-        uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11.6
+        uses: lukka/run-vcpkg@c44e6faf1a63061f4191a7cca2814d3873963165 # v11.7
         with:
           vcpkgJsonGlob: vcpkg.json
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON ${{ matrix.cmake-args }}
